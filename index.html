@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparador de Tabelas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header__brand">
+        <div class="header__icon" aria-hidden="true">⇄</div>
+        <div>
+          <h1>Comparador de Tabelas</h1>
+          <p class="header__subtitle">Compare dados de CSV, TSV e Excel — análise de variações e detalhe célula a célula</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="upload-section" aria-label="Seleção de arquivos">
+        <div class="upload-grid">
+          <article class="upload-card" id="card-a">
+            <div class="upload-card__row">
+              <label class="upload-zone" for="file-a">
+                <input type="file" id="file-a" accept=".csv,.tsv,.txt,.xlsx,.xls,.json" hidden>
+                <span class="upload-card__badge upload-card__badge--a">A</span>
+                <div class="upload-zone__body">
+                  <span class="upload-zone__icon" aria-hidden="true">📊</span>
+                  <div class="upload-zone__text">
+                    <span class="upload-zone__title">Tabela A — clique ou arraste</span>
+                    <span class="upload-zone__hint" id="hint-a">CSV, TSV, XLSX ou JSON</span>
+                  </div>
+                </div>
+              </label>
+              <button type="button" class="btn btn--ghost btn--small upload-card__clear" id="clear-a" hidden>Limpar</button>
+            </div>
+          </article>
+
+          <div class="upload-divider" aria-hidden="true">
+            <span>VS</span>
+          </div>
+
+          <article class="upload-card" id="card-b">
+            <div class="upload-card__row">
+              <label class="upload-zone" for="file-b">
+                <input type="file" id="file-b" accept=".csv,.tsv,.txt,.xlsx,.xls,.json" hidden>
+                <span class="upload-card__badge upload-card__badge--b">B</span>
+                <div class="upload-zone__body">
+                  <span class="upload-zone__icon" aria-hidden="true">📊</span>
+                  <div class="upload-zone__text">
+                    <span class="upload-zone__title">Tabela B — clique ou arraste</span>
+                    <span class="upload-zone__hint" id="hint-b">CSV, TSV, XLSX ou JSON</span>
+                  </div>
+                </div>
+              </label>
+              <button type="button" class="btn btn--ghost btn--small upload-card__clear" id="clear-b" hidden>Limpar</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="actions actions--upload">
+          <button type="button" class="btn btn--primary" id="compare-btn" disabled>
+            Comparar tabelas
+          </button>
+          <button type="button" class="btn btn--secondary" id="reset-btn">
+            Reiniciar
+          </button>
+        </div>
+      </section>
+
+      <section class="sheet-section" id="sheet-section" hidden aria-label="Seleção de abas">
+        <div class="sheet-section__header">
+          <h2>Selecione as abas para comparar</h2>
+          <p class="sheet-section__subtitle" id="sheet-subtitle">
+            Escolha qual aba de cada planilha será usada na comparação.
+          </p>
+        </div>
+
+        <div class="sheet-grid" id="sheet-grid"></div>
+
+        <div class="sheet-actions">
+          <button type="button" class="btn btn--primary" id="confirm-sheet-btn" disabled>
+            Continuar
+          </button>
+          <button type="button" class="btn btn--secondary" id="cancel-sheet-btn">
+            Voltar
+          </button>
+        </div>
+      </section>
+
+      <section class="options-section" id="options-section" hidden aria-label="Opções de comparação">
+        <div class="options-section__header">
+          <h2>Como deseja comparar?</h2>
+          <p class="options-section__subtitle">Escolha colunas, o que ignorar, o tipo de análise e o contexto do resumo.</p>
+        </div>
+
+        <div class="options-grid">
+          <article class="options-card">
+            <h3>1. Colunas</h3>
+            <p class="options-card__hint">Quais campos entram na comparação?</p>
+            <div class="option-radios">
+              <label class="option-radio">
+                <input type="radio" name="column-mode" value="all" checked>
+                <span>Comparar <strong>todas as colunas</strong></span>
+              </label>
+              <label class="option-radio">
+                <input type="radio" name="column-mode" value="choose">
+                <span>Comparar apenas <strong>colunas escolhidas</strong></span>
+              </label>
+            </div>
+            <div class="column-picker" id="column-picker" hidden>
+              <div class="column-picker__toolbar">
+                <button type="button" class="btn btn--ghost btn--small" id="columns-select-all">Marcar todas</button>
+                <button type="button" class="btn btn--ghost btn--small" id="columns-select-none">Desmarcar todas</button>
+              </div>
+              <div class="column-picker__list" id="column-picker-list"></div>
+            </div>
+          </article>
+
+          <article class="options-card">
+            <h3>2. Ignorar colunas</h3>
+            <p class="options-card__hint">Campos que mudam naturalmente entre os arquivos (ex.: mês ao comparar março com abril).</p>
+            <div class="column-picker column-picker--ignore">
+              <div class="column-picker__toolbar">
+                <button type="button" class="btn btn--ghost btn--small" id="ignore-suggest-btn">Sugerir datas/períodos</button>
+                <button type="button" class="btn btn--ghost btn--small" id="ignore-clear-btn">Limpar</button>
+              </div>
+              <div class="column-picker__list" id="ignore-column-list"></div>
+            </div>
+          </article>
+
+          <article class="options-card">
+            <h3>3. Tipo de comparação</h3>
+            <p class="options-card__hint">Linha a linha ou somatório por grupo?</p>
+            <div class="option-radios">
+              <label class="option-radio">
+                <input type="radio" name="compare-mode" value="rows" checked>
+                <span><strong>Linha a linha</strong> — compara cada linha na mesma posição</span>
+              </label>
+              <label class="option-radio">
+                <input type="radio" name="compare-mode" value="aggregate">
+                <span><strong>Resumir por coluna</strong> — soma valores numéricos por grupo (ex.: Projeto)</span>
+              </label>
+            </div>
+            <div class="aggregate-options" id="aggregate-options" hidden>
+              <label class="aggregate-label">
+                Agrupar e somar por
+                <select id="group-by-select" class="dimension-select"></select>
+              </label>
+              <p class="aggregate-note" id="aggregate-note">
+                Colunas numéricas selecionadas serão somadas para cada valor do grupo (ex.: total do Projeto A em A vs Projeto A em B).
+              </p>
+              <div class="aggregate-sum-preview" id="aggregate-sum-preview"></div>
+            </div>
+          </article>
+
+          <article class="options-card">
+            <h3>4. Contexto do resumo</h3>
+            <p class="options-card__hint">Qual coluna dá o contexto das mudanças? Ex.: <strong>Projeto</strong> → “Em Projeto X, o valor mudou…”</p>
+            <label class="aggregate-label">
+              Coluna de contexto
+              <select id="context-column-select" class="dimension-select"></select>
+            </label>
+            <p class="options-inline-note">Usada no resumo narrativo e como agrupamento padrão do gráfico.</p>
+          </article>
+        </div>
+
+        <div class="options-actions">
+          <button type="button" class="btn btn--primary" id="start-compare-btn">
+            Iniciar comparação
+          </button>
+          <button type="button" class="btn btn--secondary" id="cancel-options-btn">
+            Voltar
+          </button>
+        </div>
+      </section>
+
+      <section class="results-section" id="results-section" hidden>
+        <div class="results-header">
+          <h2>Centro de variações</h2>
+          <button type="button" class="btn btn--secondary btn--small" id="focus-btn" hidden>
+            Ver só o que importa
+          </button>
+        </div>
+
+        <div class="context-bar" id="context-bar"></div>
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="insights-narrative" id="insights-narrative"></div>
+
+        <div class="analysis-section">
+          <h3 class="analysis-section__title">Gráfico por coluna</h3>
+          <div class="analysis-panel" id="panel-dimension" role="tabpanel"></div>
+        </div>
+
+        <div class="detail-section">
+          <div class="detail-header">
+            <h3 id="detail-title">Detalhe linha a linha</h3>
+            <div class="detail-controls">
+              <div class="filter-chips" id="filter-chips"></div>
+              <div class="view-toggle" role="tablist" aria-label="Filtro de linhas">
+                <button type="button" class="view-toggle__btn is-active" data-filter="all" role="tab" aria-selected="true">Todos os dados</button>
+                <button type="button" class="view-toggle__btn" data-filter="modified" role="tab" aria-selected="false">Linhas modificadas</button>
+              </div>
+            </div>
+          </div>
+          <div class="diff-container">
+            <div class="diff-panel" id="diff-table"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="empty-state" id="empty-state">
+        <div class="empty-state__icon" aria-hidden="true">📋</div>
+        <h2>Pronto para comparar</h2>
+        <p>Selecione duas tabelas (CSV, Excel, etc.) e clique em <strong>Comparar tabelas</strong> para ver rankings, variações e detalhes.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Comparação local — os arquivos não são enviados para nenhum servidor.</p>
+      <p class="footer__brand">Identidade visual inspirada em <strong>YDUQS</strong></p>
+    </footer>
+  </div>
+
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
